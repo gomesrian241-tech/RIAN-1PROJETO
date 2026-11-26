@@ -1,0 +1,36 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=.15, nodesep=.3, ranksep=.31];
+  node [shape=box, style="rounded,filled", fillcolor="#edf6f6", color="#39616d", fontname="DejaVu Sans", fontsize=11, height=.36];
+  edge [color="#597581", fontname="DejaVu Sans", fontsize=9, arrowsize=.67];
+  start [shape=circle, label="", fixedsize=true, width=.16, height=.16, style=filled, fillcolor="#274554"];
+  fim [shape=doublecircle, label="", fixedsize=true, width=.20, height=.20, style=filled, fillcolor="#274554"];
+  nova [label="Informar participante, oficina, data, situação e autor"];
+  val [shape=diamond, style=filled, label="Dados atendem\nRF-07, RF-10 e RN-01/03/04?"];
+  erro [label="Exibir motivo da recusa", fillcolor="#f9eee1"];
+  lance [label="Guardar presença na sessão e registrar instante"];
+  op [shape=diamond, style=filled, label="Ação na sessão"];
+  desf [label="Desfazer último lançamento"];
+  ref [label="Revalidar e refazer o lançamento"];
+  lote [label="Exportar lançamentos vigentes em lote SQL"];
+  banco [label="Executar lote diretamente no PostgreSQL"];
+  test [shape=diamond, style=filled, label="Restrições do banco satisfeitas?"];
+  undo [label="Reverter todo o lote e informar motivo", fillcolor="#f9eee1"];
+  commit [label="Confirmar a transação"];
+  rel [label="Emitir resumo em SQL aplicando RN-05"];
+  start -> nova -> val;
+  val -> erro [label="[não]"];
+  erro -> nova;
+  val -> lance [label="[sim]"];
+  lance -> op;
+  op -> desf [label="[desfazer]"];
+  desf -> op;
+  op -> ref [label="[refazer]"];
+  ref -> op;
+  op -> nova [label="[novo]"];
+  op -> lote [label="[exportar]"];
+  lote -> banco -> test;
+  test -> undo [label="[não]"];
+  undo -> fim;
+  test -> commit [label="[sim]"];
+  commit -> rel -> fim;
+}

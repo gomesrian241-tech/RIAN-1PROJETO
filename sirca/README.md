@@ -1,5 +1,7 @@
 # SIRCA — Ciclo 2
 
+Veja [a execução do Ciclo 3](README_CICLO_3.md) para a versão final do projeto.
+
 Esta versão reúne o componente de organização e consulta, o tratamento da base, a estrutura do banco e as consultas PN-01 a PN-05. A forma mais simples de começar é pelo Colab.
 
 ## Como executar no Colab

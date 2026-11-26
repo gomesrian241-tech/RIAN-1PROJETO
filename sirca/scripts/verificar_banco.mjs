@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 fs.mkdirSync(path.join(root,'banco/resultados'),{recursive:true});
 fs.mkdirSync(path.join(root,'evidencias'),{recursive:true});
@@ -52,7 +54,7 @@ await db.exec('SAVEPOINT data_limite');let boundary=false;
 try {await db.exec(`INSERT INTO frequencia ${cols} VALUES ${values('TESTE','OF01','2025-01-02','presente')}`);}catch(e){boundary=e.code==='P0001';}
 await db.exec('ROLLBACK TO SAVEPOINT data_limite');await db.exec('ROLLBACK');
 report.checks.push({teste:'RN-04 data igual ao desligamento recusa',ok:boundary});if(!boundary)throw new Error('Limite RN-04');
-for(const pn of ['PN-01','PN-02','PN-03','PN-04','PN-05']) {
+for(const pn of Array.from({length: 10}, (_, i) => 'PN-' + String(i + 1).padStart(2, '0'))) {
  const sql=read('banco/consultas/'+pn+'.sql');const rows=(await db.query(sql)).rows;report.resultados[pn]=rows;
  fs.writeFileSync(path.join(root,'banco/resultados',pn+'.json'),JSON.stringify(rows,null,2));
  const fields=rows.length?Object.keys(rows[0]):(pn==='PN-03'?['id_participante','id_oficina','primeira_falta','ultima_falta','encontros_consecutivos']:[]);
@@ -78,6 +80,74 @@ await db.exec("UPDATE frequencia SET presenca='falta' WHERE data_encontro='2025-
 rows=(await db.query(pn3)).rows;ok=rows.length===0;
 report.checks.push({teste:'PN-03 caderno perdido impede conclusao',ok});if(!ok)throw new Error('PN3 cobertura');
 await db.exec('ROLLBACK');
+// O relatório formal usa as mesmas unidades e o mesmo recorte das PN-01 e PN-10.
+const resumo=(await db.query(read('banco/04_relatorio_trimestral.sql'))).rows[0];
+report.relatorio_trimestral=resumo;
+await check('RN-05 distinto e volume mensal coerentes',
+  `SELECT ${resumo.participantes_distintos} AS pessoas, ${resumo.atendimentos_realizados} AS eventos`,
+  [{pessoas:report.resultados['PN-01'][0].participantes_atendidos,
+    eventos:report.resultados['PN-10'].reduce((s,r)=>s+r.atendimentos,0)}]);
+await db.exec(read('banco/05_demonstrar_fk.sql'));
+report.checks.push({teste:'Script de banca confirma FK e desfaz a operação',ok:true});
+
+// O benchmark do índice usa a mesma consulta antes e depois, com estatísticas atualizadas.
+await db.exec('ANALYZE frequencia');
+const consultaIndice="SELECT * FROM frequencia WHERE data_encontro = DATE '2025-07-01'";
+async function medirIndice() {
+ const sql='EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) '+consultaIndice;
+ for(let i=0;i<5;i++)await db.query(sql);
+ let plano, amostras=[];
+ for(let i=0;i<31;i++){
+  plano=(await db.query(sql)).rows[0]['QUERY PLAN'][0];
+  amostras.push(plano['Execution Time']);
+ }
+ amostras.sort((a,b)=>a-b);
+ return {plano:plano.Plan,mediana_ms:amostras[15],amostras_ms:amostras};
+}
+const antes=await medirIndice();
+await db.exec(read('banco/06_criar_indice_periodo.sql'));
+report.indice_periodo={consulta:consultaIndice,antes,depois:await medirIndice()};
+
+// O lote usa o mesmo exportador chamado pela opção 13 da interface.
+const temporario=fs.mkdtempSync(path.join(tmpdir(),'sirca-sessao-'));
+const scriptPython=`
+import sys
+from pathlib import Path
+sys.path.insert(0, 'componente/src')
+from carregador import carregar_modelo
+from sessao import iniciar, lancar, desfazer, refazer
+from exportacao import exportar_sql
+dados = carregar_modelo()
+sessao = iniciar(dados)
+codigo = next(p['id_participante'] for p in dados['participante'] if p['situacao']=='ativo')
+autor = dados['colaborador'][0]['id_colaborador']
+oficina = dados['oficina'][0]['id_oficina']
+lancar(sessao, codigo, oficina, '2025-09-29', 'presente', autor)
+lancar(sessao, codigo, oficina, '2025-09-30', 'falta', autor)
+desfazer(sessao)
+refazer(sessao)
+ativos = [r for r in sessao['frequencias'].values() if r['origem']=='sessao']
+pasta = Path(sys.argv[1])
+(pasta/'sessao.sql').write_text(exportar_sql(ativos), encoding='utf-8')
+novo = dict(ativos[0], data_encontro='2025-01-03')
+(pasta/'repetido.sql').write_text(exportar_sql([novo, ativos[0]]), encoding='utf-8')
+`;
+try {
+ execFileSync(process.env.SIRCA_PYTHON || 'python',['-c',scriptPython,temporario],{cwd:root});
+ await db.exec(fs.readFileSync(path.join(temporario,'sessao.sql'),'utf8'));
+ await check('Sessão exportada persistida com autoria e hora',
+  "SELECT COUNT(*)::integer AS n FROM frequencia WHERE origem='sessao' AND registrado_em IS NOT NULL AND id_registrador IS NOT NULL",
+  [{n:2}]);
+ let rejeitada=false;
+ try { await db.exec(fs.readFileSync(path.join(temporario,'repetido.sql'),'utf8')); }
+ catch(e) { rejeitada=e.code==='23505';await db.exec('ROLLBACK'); }
+ if(!rejeitada)throw new Error('Lote repetido deveria recusar frequência já registrada');
+ await check('Rollback atômico de sessão repetida',
+  "SELECT COUNT(*)::integer AS n FROM encontro WHERE data_encontro=DATE '2025-01-03'",[{n:0}]);
+} finally {
+ fs.rmSync(temporario,{recursive:true,force:true});
+}
+
 fs.writeFileSync(path.join(root,'evidencias/banco.json'),JSON.stringify(report,null,2));
 await db.close();
 console.log(JSON.stringify({motor:report.motor,contagens:report.contagens,testes:report.checks.length,todos_aprovados:report.checks.every(x=>x.ok),resultados:report.resultados},null,2));

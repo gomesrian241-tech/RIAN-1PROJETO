@@ -46,11 +46,12 @@ def presenca_oficial(valor):
     if p == 'indefinido': raise ValueError('RN-01_INDEFINIDA')
     return 'falta justificada' if p == 'justificada' else p
 
-def carregar_modelo(raiz=RAIZ):
+def carregar_modelo(raiz=RAIZ, dados_banco=None):
     nomes=['familia','participante','colaborador','oficina','encontro','frequencia','doacao','orgao','encaminhamento','lacuna_frequencia']
     dados={}
     for nome in nomes:
-        rows=carregar_csv(Path(raiz)/'dados/tratados'/(nome+'.csv'))
+        pasta = Path(dados_banco) if dados_banco and nome in {'encontro', 'frequencia'} else Path(raiz)/'dados/tratados'
+        rows=carregar_csv(pasta/(nome+'.csv'))
         for r in rows:
             for k,v in r.items():
                 if v=='':r[k]=None

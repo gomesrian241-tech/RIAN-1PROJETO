@@ -1,0 +1,30 @@
+digraph G {
+  graph [rankdir=TB, splines=polyline, nodesep=.40, ranksep=.60, bgcolor="white", pad=.18];
+  node [shape=Mrecord, style=filled, fillcolor="#eef6f6", color="#39616d", fontname="DejaVu Sans", fontsize=11, margin=".10,.07"];
+  edge [dir=none, color="#55717e", fontname="DejaVu Sans", fontsize=9, labeldistance=1.9];
+  F [label="{Família|código\lbairro\lsituação\l}"];
+  P [label="{Participante|código e nome\lentrada e desligamento\lsituação\l}"];
+  O [label="{Oficina|código, nome e vagas\ldia e horário\l}"];
+  E [label="{Encontro|data\l}"];
+  Fr [label="{Frequência|situação da presença\linstante e origem do lançamento\l}"];
+  C [label="{Colaborador|código e identificador\l}"];
+  En [label="{Encaminhamento|data, serviço, situação\lretorno\l}"];
+  G [label="{Órgão|código e nome\l}"];
+  D [label="{Doação|data, tipo, item e destino\lquantidade e valor estimado\l}"];
+  L [label="{Lacuna de frequência|início, fim e motivo\l}"];
+  A [label="{Entrada na fila de sessão|ordem de chegada\lgrupo prioritário ou comum\l}"];
+  {rank=same; F; G; C; D;}
+  {rank=same; P; O;}
+  {rank=same; En; E; L;}
+  {rank=same; A; Fr;}
+  F -> P [taillabel="1", headlabel="0..*", label="agrupa"];
+  P -> En [taillabel="1", headlabel="0..*", label="recebe"];
+  G -> En [taillabel="1", headlabel="0..*", label="destino"];
+  O -> E [taillabel="1", headlabel="0..*", label="oferece"];
+  O -> L [taillabel="1", headlabel="0..*", label="tem"];
+  C -> O [taillabel="0..1", headlabel="0..*", label="conduz"];
+  P -> Fr [taillabel="1", headlabel="0..*", label="possui"];
+  E -> Fr [taillabel="1", headlabel="0..*", label="recebe"];
+  C -> Fr [taillabel="1", headlabel="0..*", label="registra"];
+  P -> A [taillabel="1", headlabel="0..*", label="solicita"];
+}

@@ -1,33 +1,23 @@
-# SIRCA — Equipe  E
+# SIRCA — Equipe E · Ciclo 3
 
-Este repositório reúne o código do ciclo 2 do SIRCA, projeto baseado no caso do Instituto Semear. O componente permite organizar cadastros, consultar históricos, registrar presenças durante uma sessão e controlar a fila de atendimento.
+O SIRCA organiza cadastros, frequências e filas do caso de ensino Instituto Semear. Permite localizar participantes, exportar lançamentos de uma sessão para PostgreSQL e emitir o resumo trimestral.
 
-[Abrir no Google Colab](https://colab.research.google.com/github/gomesrian241-tech/RIAN-1PROJETO/blob/main/sirca/SIRCA_Equipe_E_Ciclo_2.ipynb) · [Instruções de execução](sirca/README.md)
+## Artefatos do Ciclo 3
 
-## O que está disponível
+| Artefato | Localização |
+|---|---|
+| Preparação do ambiente, carga em local autorizado, ensaio e testes | [Guia de execução](sirca/README_CICLO_3.md) |
+| Casos de uso, classes conceituais e atividades | [Modelos UML](sirca/documentos/ciclo-3/uml/) |
+| Esquema, consultas PN-01 a PN-10 e relatório trimestral da RN-05 | [Banco e SQL](sirca/banco/) |
+| Demonstração da rejeição de presença para participante inexistente | [Teste SQL da chave estrangeira](sirca/banco/05_demonstrar_fk.sql) |
+| Código, testes e instrumentação de busca por código e nome | [Componente](sirca/componente/) |
+| Método, gráfico de escala e interpretação dos tempos | [Comparação de desempenho](sirca/documentos/ciclo-3/desempenho.md) |
+| Cálculo quantitativo | [Scripts de estudo](sirca/estudo/) |
 
-- Componente em Python com lista, índice por código, busca por nome, pilhas de desfazer/refazer e filas de atendimento.
-- Tratamento dos dados com registro de rejeições e conversões das marcas de presença.
-- Estrutura do banco PostgreSQL e consultas PN-01 a PN-05.
-- Testes do componente e scripts de conferência dos resultados.
-- Notebook para executar as etapas no Colab.
+O notebook do [Ciclo 2](sirca/SIRCA_Equipe_E_Ciclo_2.ipynb) documenta a etapa anterior.
 
-O código está na pasta `sirca/`. Os caminhos dos arquivos e as instruções estão no [README do SIRCA](sirca/README.md).
+## Entrega acadêmica
 
-## Integrantes
+O repositório público contém código, modelos e material técnico sem registros individuais do caso. A base, os dados tratados, o SQL de carga, o dump, os resultados identificáveis e a planilha preenchida ficam no repositório institucional autorizado pela disciplina. O dossiê da entrega registra o endereço e o commit que o professor deve consultar.
 
-Rian, Arthur e Guilherme. Os nomes completos e os papéis do ciclo devem constar na folha de rosto da entrega.
-
-## Dados e entrega
-
-A base fornecida pela disciplina tem uso restrito. Por isso, os dados e os arquivos que contêm seus registros ficam no ambiente autorizado pelo professor. No Colab, a base é enviada durante a execução.
-
-O PDF deve indicar o link deste repositório e o local autorizado dos demais materiais. Cada integrante precisa registrar suas próprias contribuições; um envio inicial não comprova o trabalho de toda a equipe.
-
-## Página HTML
-
-A [página HTML inicial](3.1%20index.html) e o arquivo `style.css` foram mantidos. Essa página pode ser aberta no navegador e ainda não está integrada ao componente Python.
-
-## Apoio utilizado
-
-ChatGPT/Codex foi utilizado na preparação e revisão de código e documentação. A declaração detalhada faz parte do PDF. A equipe deve conferir a execução e revisar o material antes da entrega.
+Equipe E · Arthur Fellipy Melo de Souza, Guilherme Henrique Peixoto Queiroz e Rian Gomes Machado. ChatGPT/Codex apoiou a preparação e a revisão de código e documentação. A equipe registra suas contribuições e a validação no dossiê.

@@ -1,0 +1,7 @@
+-- Execute por psql a partir de sirca/ depois de criar a pasta dados/retrato/.
+-- Exporta dados restritos do banco selecionado. Abra outra sessao do componente.
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET LOCAL DateStyle = 'ISO, YMD';
+\copy (SELECT id_oficina, data_encontro FROM encontro ORDER BY id_oficina, data_encontro) TO 'dados/retrato/encontro.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+\copy (SELECT id_participante, id_oficina, data_encontro, presenca, id_registrador, registrado_em, origem, arquivo_origem, linha_origem FROM frequencia ORDER BY id_participante, id_oficina, data_encontro) TO 'dados/retrato/frequencia.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+COMMIT;

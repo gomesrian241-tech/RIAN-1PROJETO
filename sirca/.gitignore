@@ -15,3 +15,7 @@ estudo/*.xlsx
 entregas/
 documentos/fontes/
 *.zip
+
+banco/dumps/
+
+estudo/*.inspect.ndjson

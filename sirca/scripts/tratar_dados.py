@@ -239,5 +239,12 @@ def main():
         fields=list(rows[0]);sql.append('INSERT INTO '+table+' ('+', '.join(fields)+') VALUES\n'+',\n'.join('('+', '.join(lit(r[x]) for x in fields)+')' for r in rows)+';')
     sql.append('COMMIT;')
     (R/'banco/02_carregar_dados.sql').write_text('\n'.join(sql)+'\n')
+    dumps = R / 'banco' / 'dumps'
+    dumps.mkdir(exist_ok=True)
+    arquivos = ['01_criar_tabelas.sql', '02_carregar_dados.sql', '06_criar_indice_periodo.sql']
+    (dumps / 'semear_ciclo3.sql').write_text(
+        '\n'.join((R / 'banco' / nome).read_text(encoding='utf-8') for nome in arquivos),
+        encoding='utf-8',
+    )
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

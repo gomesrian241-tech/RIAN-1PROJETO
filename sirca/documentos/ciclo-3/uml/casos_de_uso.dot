@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=LR, splines=polyline, nodesep=.23, ranksep=.85, bgcolor="white", pad=.16, fontname="DejaVu Sans"];
+  node [fontname="DejaVu Sans", fontsize=12, color="#275168"];
+  edge [color="#768b96", arrowhead=none];
+  educador [shape=box, label="«ator»\nEducador ou registrador"];
+  assistente [shape=box, label="«ator»\nAssistente social"];
+  tecnico [shape=box, label="«ator»\nResponsável pelos dados"];
+  coordenacao [shape=box, label="«ator»\nCoordenação"];
+  subgraph cluster_sirca {
+    label="SIRCA"; labelloc=t; style=rounded; color="#447582"; penwidth=1.4;
+    node [shape=ellipse, style=filled, fillcolor="#edf6f6"];
+    u1 [label="Registrar frequência\nUC01 · RF-01, RF-10"];
+    u2 [label="Desfazer ou refazer\nUC02 · RF-02"];
+    u3 [label="Gerir fila de atendimento\nUC03 · RF-03"];
+    u4 [label="Localizar por código ou nome\nUC04 · RF-04, RF-05"];
+    u5 [label="Carregar e conferir a base\nUC05 · RF-06, RF-07"];
+    u6 [label="Responder perguntas em SQL\nUC06 · RF-08"];
+    u7 [label="Emitir resumo trimestral\nUC07 · RF-09"];
+    u8 [label="Exportar e aplicar lote de sessão\nUC08 · RF-01, RF-07, RF-10"];
+  }
+  educador -> {u1 u2 u4 u8};
+  assistente -> {u3 u4};
+  tecnico -> {u5 u6 u8};
+  coordenacao -> {u6 u7};
+}
